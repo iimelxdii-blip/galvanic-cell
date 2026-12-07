@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>الخلية الجلفانية بعين رقمية | لين 3-3</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #050714;
+      color: #f8fafc;
+      transition: background 2s ease, color 2s ease;
+    }
+
+    body.light-mode {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .screen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Space Sparkles Canvas */
+    #sparkleCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+      transition: opacity 2s ease;
+    }
+    body.light-mode #sparkleCanvas { opacity: 0.25; }
+
+    /* Shared 3D Mount */
+    #threeContainer {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    /* Welcome Screen */
+    #welcomeScreen {
+      z-index: 30;
+      padding: 20px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 20%, rgba(139, 92, 246, 0.28), rgba(4, 6, 17, 0.94) 72%);
+    }
+
+    .card-box {
+      max-width: 470px;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      border-radius: 28px;
+      padding: 26px 22px;
+      box-shadow: 0 0 55px rgba(139, 92, 246, 0.28), 0 25px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .tag-pill {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #67e8f9;
+      background: rgba(6, 182, 212, 0.14);
+      border: 1px solid rgba(103, 232, 249, 0.35);
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 900;
+      line-height: 1.3;
+      background: linear-gradient(90deg, #67e8f9, #c084fc, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+
+    .lead {
+      font-size: 0.92rem;
+      line-height: 1.7;
+      color: #e2e8f0;
+      margin-bottom: 18px;
+    }
+
+    .credits-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 4px;
+      font-size: 0.82rem;
+      color: #c4b5fd;
+      background: rgba(30, 27, 75, 0.55);
+      border: 1px solid rgba(167, 139, 250, 0.22);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 20px;
+    }
+
+    /* HUD Overlays */
+    #introHud, #gameHud {
+      z-index: 15;
+      justify-content: space-between;
+      padding: 12px;
+      pointer-events: none;
+    }
+
+    .top-row {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      color: #f8fafc;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      transition: all 1.5s ease;
+    }
+
+    body.light-mode .pill {
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+      border-color: rgba(15, 23, 42, 0.15);
+    }
+
+    .bottom-area {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      pointer-events: none;
+    }
+
+    .caption-card {
+      pointer-events: auto;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(103, 232, 249, 0.4);
+      border-radius: 16px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: #e0f2fe;
+      text-align: center;
+      transition: all 1.2s ease;
+    }
+
+    body.light-mode .caption-card {
+      background: rgba(255, 255, 255, 0.94);
+      color: #0f172a;
+      border-color: rgba(2, 132, 199, 0.35);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      pointer-events: auto;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 10px 16px;
+      border-radius: 14px;
+      color: #fff;
+      background: linear-gradient(135deg, #06b6d4, #8b5cf6);
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+      transition: transform 0.14s ease;
+    }
+
+    button:active { transform: scale(0.95); }
+
+    button.secondary {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      box-shadow: none;
+    }
+
+    button.danger-btn {
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      border: 1px solid #fca5a5;
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.55);
+      animation: pulseWarn 1.8s infinite;
+    }
+
+    @keyframes pulseWarn {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    /* Fake Loading & Glitch Overlay */
+    #glitchOverlay {
+      z-index: 40;
+      background: #050714;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .loader-wrap {
+      width: 100%;
+      max-width: 360px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(103, 232, 249, 0.35);
+      border-radius: 20px;
+      padding: 22px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 14px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 14px 0 8px;
+    }
+
+    .bar-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #06b6d4, #a855f7);
+      transition: width 0.12s linear;
+    }
+
+    .glitching {
+      animation: screenShake 0.14s infinite;
+      filter: hue-rotate(140deg) contrast(1.8);
+    }
+
+    @keyframes screenShake {
+      0% { transform: translate(3px, -2px); }
+      25% { transform: translate(-4px, 3px); }
+      50% { transform: translate(4px, 1px); }
+      75% { transform: translate(-3px, -3px); }
+      100% { transform: translate(0, 0); }
+    }
+
+    /* Blackout + Tap-to-Advance Comic Dialogue */
+    #comicOverlay {
+      z-index: 45;
+      background: rgba(2, 3, 8, 0.96);
+      padding: 22px;
+      justify-content: flex-end;
+      cursor: pointer;
+    }
+
+    .comic-box {
+      width: 100%;
+      max-width: 480px;
+      background: #0f172a;
+      border: 2px solid #e2e8f0;
+      border-radius: 22px;
+      padding: 18px 20px;
+      box-shadow: 0 12px 0 #334155, 0 20px 50px rgba(0, 0, 0, 0.9);
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    .comic-speaker {
+      display: inline-block;
+      background: #f43f5e;
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 900;
+      padding: 2px 10px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+
+    .comic-line {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #f8fafc;
+      line-height: 1.5;
+      min-height: 36px;
+    }
+
+    .comic-tap-hint {
+      margin-top: 10px;
+      font-size: 0.76rem;
+      color: #94a3b8;
+      text-align: left;
+    }
+
+    /* Expanded 12-Item Inventory Dock */
+    .name-banner {
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(103, 232, 249, 0.4);
+      border-radius: 999px;
+      padding: 5px 16px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #67e8f9;
+      min-height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body.light-mode .name-banner {
+      background: rgba(255, 255, 255, 0.94);
+      color: #0369a1;
+      border-color: rgba(15, 23, 42, 0.15);
+    }
+
+    .inventory-grid {
+      pointer-events: auto;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 7px;
+      padding: 9px;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      border-radius: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+      touch-action: none;
+    }
+
+    .inv-item {
+      aspect-ratio: 1;
+      border-radius: 13px;
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
+      border: 1.5px solid rgba(167, 139, 250, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.15s ease, border-color 0.2s ease, opacity 0.25s ease;
+    }
+
+    .inv-item:hover, .inv-item.active-item {
+      border-color: #67e8f9;
+      transform: translateY(-2px);
+      box-shadow: 0 0 14px rgba(103, 232, 249, 0.45);
+    }
+
+    .inv-item.used {
+      opacity: 0.22;
+      pointer-events: none;
+    }
+
+    #dragFloat {
+      position: fixed;
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid #67e8f9;
+      box-shadow: 0 0 26px rgba(103, 232, 249, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 60;
+      transform: translate(-50%, -50%);
+    }
+
+    /* Finale Screen */
+    #finaleScreen {
+      z-index: 50;
+      background: rgba(226, 232, 240, 0.84);
+      backdrop-filter: blur(14px);
+      color: #0f172a;
+      padding: 22px;
+      text-align: center;
+    }
+
+    .finale-box {
+      max-width: 460px;
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      border-radius: 28px;
+      padding: 28px 22px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+    }
+
+    .finale-box p {
+      color: #334155;
+      font-size: 0.93rem;
+      line-height: 1.65;
+      margin: 12px 0 18px;
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <canvas id="sparkleCanvas"></canvas>
+  <div id="threeContainer"></div>
+
+  <!-- 1. WELCOME SCREEN -->
+  <section id="welcomeScreen" class="screen">
+    <div class="card-box">
+      <div class="tag-pill">الخلية الجلفانية • الزنك والنحاس</div>
+      <h1>الخلية الجلفانية بعين رقمية</h1>
+      <p class="lead">
+        تبدأ التجربة بعرض تفاعلي ثلاثي الأبعاد يتيح لكِ استكشاف أجزاء الخلية الجلفانية وحركة الإلكترونات والأيونات عن قرب، مع مفاجأة تفاعلية بانتظاركِ داخل المختبر.
+      </p>
+      <div class="credits-grid">
+        <div><strong>إعداد الطالبة:</strong> لين — الصف 3-3</div>
+        <div><strong>إشراف المعلمة:</strong> امنة البركاتي</div>
+        <div><strong>قائدة المدرسة:</strong> نورة الغرير</div>
+      </div>
+      <button id="startBtn" style="width: 100%; padding: 13px;">ابدأ التجربة</button>
+    </div>
+  </section>
+
+  <!-- 2. INTRO 3D HUD -->
+  <section id="introHud" class="screen hidden">
+    <div class="top-row">
+      <div class="pill" id="introStatus">العرض التفاعلي • اسحبي للتدوير أو انقري على جزء</div>
+      <div class="pill">Zn (-) ⟶ Cu (+)</div>
+    </div>
+
+    <div class="bottom-area">
+      <div class="caption-card" id="partCaption">
+        انقري على أي جزء في الخلية لتسليط الضوء عليه وقراءة وظيفته.
+      </div>
+      <div class="btn-row">
+        <button class="secondary" id="followBtn">تتبع الإلكترون</button>
+        <button class="secondary" id="freeCamBtn">تصغير وحرية الحركة</button>
+        <button class="danger-btn" id="doNotClickBtn">⚠️ لا تضغط هنا</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAKE LOADING + GLITCH SCREEN -->
+  <section id="glitchOverlay" class="screen hidden">
+    <div class="loader-wrap" id="loaderBox">
+      <div style="font-weight: 900; font-size: 1rem; color: #67e8f9;" id="loaderTitle">جاري تحميل النظام...</div>
+      <div class="bar-track">
+        <div class="bar-fill" id="loaderFill"></div>
+      </div>
+      <div style="font-size: 0.82rem; color: #94a3b8;" id="loaderPercent">0%</div>
+    </div>
+  </section>
+
+  <!-- TAP-TO-ADVANCE COMIC DIALOGUE -->
+  <section id="comicOverlay" class="screen hidden">
+    <div class="comic-box">
+      <div class="comic-speaker">تنبيه المختبر</div>
+      <div class="comic-line" id="comicText">أوه لا...</div>
+      <div class="comic-tap-hint">انقري في أي مكان للمتابعة ◀</div>
+    </div>
+  </section>
+
+  <!-- 3. 3D MYSTERY ROOM GAME HUD -->
+  <section id="gameHud" class="screen hidden">
+    <div class="top-row">
+      <div class="pill" id="gameRoomBadge">انقطاع الطاقة • الكشاف يعمل</div>
+      <div class="pill" id="gameTriesBadge">المحاولات: 0</div>
+    </div>
+
+    <div class="bottom-area">
+      <div class="name-banner" id="itemNameBanner">انقري على أي أيقونة لمعرفة اسمها ثم اسحبيها إلى الطاولة</div>
+      <div class="inventory-grid" id="inventoryGrid"></div>
+    </div>
+  </section>
+
+  <div id="dragFloat" class="hidden"></div>
+
+  <!-- 4. FINALE SCREEN -->
+  <section id="finaleScreen" class="screen hidden">
+    <div class="finale-box">
+      <div class="tag-pill" style="background: rgba(139,92,246,0.12); color:#6d28d9; border-color:rgba(139,92,246,0.3);">
+        اكتملت الدائرة الجلفانية بنجاح
+      </div>
+      <h2>عادت الطاقة وأضاء المختبر</h2>
+      <p>
+        عملت الخلية الجلفانية بتأكسد الزنك عند المصعد واختزال أيونات النحاس عند المهبط وتوازن الأيونات عبر القنطرة الملحية.
+      </p>
+      <div class="credits-grid" style="background: #f1f5f9; color: #334155; border-color: #cbd5e1;">
+        <div><strong>إعداد الطالبة:</strong> لين — الصف 3-3</div>
+        <div><strong>المعلمة:</strong> امنة البركاتي • <strong>المديرة:</strong> نورة الغرير</div>
+      </div>
+      <div class="btn-row">
+        <button class="secondary" id="toIntroAgainBtn">العودة للعرض ثلاثي الأبعاد</button>
+        <button id="resetAllBtn">إعادة التجربة من البداية</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // =========================================================
+    // SOUND FX (Web Audio API Flashlight Click + Glitch + Spark)
+    // =========================================================
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playFlashlightClick() {
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(1100, now);
+      osc.frequency.exponentialRampToValueAtTime(180, now + 0.045);
+      gain.gain.setValueAtTime(0.35, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.055);
+    }
+
+    function playGlitchZap() {
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(240, now);
+      osc.frequency.linearRampToValueAtTime(55, now + 0.35);
+      gain.gain.setValueAtTime(0.28, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.38);
+    }
+
+    function playChime(freq = 660) {
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.4, now + 0.18);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.22);
+    }
+
+    // =========================================================
+    // SPACE SPARKLES BACKGROUND
+    // =========================================================
+    const spCanvas = document.getElementById('sparkleCanvas');
+    const spCtx = spCanvas.getContext('2d');
+    let SW = window.innerWidth, SH = window.innerHeight;
+    let sparkles = [];
+
+    function initSparkles() {
+      SW = window.innerWidth;
+      SH = window.innerHeight;
+      spCanvas.width = SW * devicePixelRatio;
+      spCanvas.height = SH * devicePixelRatio;
+      spCtx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+      sparkles = Array.from({ length: 85 }, () => ({
+        x: Math.random() * SW,
+        y: Math.random() * SH,
+        r: 0.7 + Math.random() * 2.1,
+        p: Math.random() * Math.PI * 2,
+        s: 0.015 + Math.random() * 0.03,
+        h: [185, 270, 320, 48][Math.floor(Math.random() * 4)]
+      }));
+    }
+    initSparkles();
+
+    function drawSparkles() {
+      spCtx.clearRect(0, 0, SW, SH);
+      sparkles.forEach(st => {
+        st.p += st.s;
+        const a = 0.2 + 0.8 * Math.abs(Math.sin(st.p));
+        spCtx.fillStyle = `hsla(${st.h}, 92%, 76%, ${a})`;
+        spCtx.beginPath();
+        spCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        spCtx.fill();
+      });
+      requestAnimationFrame(drawSparkles);
+    }
+    drawSparkles();
+
+    // =========================================================
+    // SHARED THREE.JS 3D WORLD (Intro + 3D Mystery Room)
+    // =========================================================
+    const threeContainer = document.getElementById('threeContainer');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x050714);
+    scene.fog = new THREE.FogExp2(0x050714, 0.026);
+
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 140);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    threeContainer.appendChild(renderer.domElement);
+
+    // Lights
+    const ambientLight = new THREE.AmbientLight(0xa5b4fc, 1.0);
+    const dirLight = new THREE.DirectionalLight(0x67e8f9, 1.3);
+    dirLight.position.set(6, 12, 8);
+    dirLight.castShadow = true;
+    const purpleRim = new THREE.PointLight(0xc084fc, 1.5, 26);
+    purpleRim.position.set(-5, 4, 5);
+    scene.add(ambientLight, dirLight, purpleRim);
+
+    // First-person 3D Flashlight (active in Mystery Room)
+    const flashlight = new THREE.SpotLight(0xfff7d6, 0, 24, Math.PI / 5.2, 0.6, 1.1);
+    flashlight.position.set(0, 3.4, 9.2);
+    const flashTarget = new THREE.Object3D();
+    flashTarget.position.set(0, 0.8, 0);
+    flashlight.target = flashTarget;
+    scene.add(flashlight, flashTarget);
+
+    // 3D Lab Room Environment (visible during mystery room)
+    const roomEnv = new THREE.Group();
+    roomEnv.visible = false;
+    scene.add(roomEnv);
+
+    const floorMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(24, 24),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.75, metalness: 0.2 })
+    );
+    floorMesh.rotation.x = -Math.PI / 2;
+    floorMesh.position.y = -2.2;
+    floorMesh.receiveShadow = true;
+
+    const backWallMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(24, 14),
+      new THREE.MeshStandardMaterial({ color: 0x111633, roughness: 0.85 })
+    );
+    backWallMesh.position.set(0, 4.2, -5.5);
+    backWallMesh.receiveShadow = true;
+
+    // Cosmic porthole window on back wall
+    const portholeRing = new THREE.Mesh(
+      new THREE.TorusGeometry(1.45, 0.14, 16, 40),
+      new THREE.MeshStandardMaterial({ color: 0x8b5cf6, metalness: 0.8, roughness: 0.2 })
+    );
+    portholeRing.position.set(0, 3.7, -5.35);
+
+    const portholeGlass = new THREE.Mesh(
+      new THREE.CircleGeometry(1.4, 32),
+      new THREE.MeshBasicMaterial({ color: 0x1e1b4b })
+    );
+    portholeGlass.position.set(0, 3.7, -5.38);
+
+    // 3D Lab Table
+    const tableTop = new THREE.Mesh(
+      new THREE.BoxGeometry(8.8, 0.35, 3.8),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.35 })
+    );
+    tableTop.position.set(0, -1.35, 0);
+    tableTop.receiveShadow = true;
+    tableTop.castShadow = true;
+
+    const tableTrim = new THREE.Mesh(
+      new THREE.BoxGeometry(8.86, 0.08, 3.86),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.5 })
+    );
+    tableTrim.position.set(0, -1.18, 0);
+
+    roomEnv.add(floorMesh, backWallMesh, portholeRing, portholeGlass, tableTop, tableTrim);
+
+    // 3D Galvanic Cell Assembly
+    const cellGroup = new THREE.Group();
+    cellGroup.scale.setScalar(0.8);
+    scene.add(cellGroup);
+
+    const partInfoMap = {
+      anode: 'المصعد (قطب الزنك Zn - الإشارة سالبة): تحدث عنده عملية التأكسد؛ تفقد ذرات الزنك إلكترونات وتتحول إلى أيونات Zn²⁺ في المحلول.',
+      cathode: 'المهبط (قطب النحاس Cu - الإشارة موجبة): تحدث عنده عملية الاختزال؛ تكتسب أيونات Cu²⁺ الإلكترونات وتترسب كفلز نحاس.',
+      wire: 'السلك الخارجي: ينقل الإلكترونات السالبة (e⁻) من المصعد (الزنك) نحو المهبط (النحاس) مولّداً تياراً كهربائياً.',
+      bridge: 'القنطرة الملحية: تكمل الدائرة الكهربائية وتحافظ على التعادل الكهربائي عبر حركة الأيونات السالبة نحو المصعد والموجبة نحو المهبط.'
+    };
+
+    const pickables = [];
+
+    function createBeaker(x, liquidColor, key) {
+      const g = new THREE.Group();
+      g.position.set(x, 0, 0);
+      const glass = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.42, 1.42, 2.65, 32, 1, true),
+        new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.25, roughness: 0.1, side: THREE.DoubleSide })
+      );
+      const liq = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.35, 1.35, 1.75, 32),
+        new THREE.MeshStandardMaterial({ color: liquidColor, transparent: true, opacity: 0.56, roughness: 0.2 })
+      );
+      liq.position.y = -0.35;
+      glass.userData.key = key;
+      liq.userData.key = key;
+      pickables.push(glass, liq);
+      g.add(glass, liq);
+      return g;
+    }
+
+    const leftBeaker = createBeaker(-2.45, 0x94a3b8, 'anode');
+    const rightBeaker = createBeaker(2.45, 0x06b6d4, 'cathode');
+    cellGroup.add(leftBeaker, rightBeaker);
+
+    const znRod = new THREE.Mesh(
+      new THREE.BoxGeometry(0.46, 2.85, 0.88),
+      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2, emissive: 0x000000 })
+    );
+    znRod.position.set(-2.45, 0.45, 0);
+    znRod.castShadow = true;
+    znRod.userData.key = 'anode';
+
+    const cuRod = new THREE.Mesh(
+      new THREE.BoxGeometry(0.46, 2.85, 0.88),
+      new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.88, roughness: 0.2, emissive: 0x000000 })
+    );
+    cuRod.position.set(2.45, 0.45, 0);
+    cuRod.castShadow = true;
+    cuRod.userData.key = 'cathode';
+
+    pickables.push(znRod, cuRod);
+    cellGroup.add(znRod, cuRod);
+
+    const wireCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-2.45, 1.88, 0),
+      new THREE.Vector3(-2.45, 3.22, 0),
+      new THREE.Vector3(0, 3.52, 0),
+      new THREE.Vector3(2.45, 3.22, 0),
+      new THREE.Vector3(2.45, 1.88, 0)
+    ]);
+    const wireMesh = new THREE.Mesh(
+      new THREE.TubeGeometry(wireCurve, 64, 0.075, 12, false),
+      new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.78, roughness: 0.22, emissive: 0x000000 })
+    );
+    wireMesh.userData.key = 'wire';
+    pickables.push(wireMesh);
+    cellGroup.add(wireMesh);
+
+    const bulbMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.38, 24, 24),
+      new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 1.6 })
+    );
+    bulbMesh.position.set(0, 3.58, 0);
+    const bulbPoint = new THREE.PointLight(0xfde047, 2.0, 18);
+    bulbPoint.position.set(0, 3.8, 0.5);
+    cellGroup.add(bulbMesh, bulbPoint);
+
+    const bridgeCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-1.45, -0.4, 0.3),
+      new THREE.Vector3(-1.45, 1.42, 0.3),
+      new THREE.Vector3(0, 1.72, 0.3),
+      new THREE.Vector3(1.45, 1.42, 0.3),
+      new THREE.Vector3(1.45, -0.4, 0.3)
+    ]);
+    const bridgeMesh = new THREE.Mesh(
+      new THREE.TubeGeometry(bridgeCurve, 50, 0.22, 16, false),
+      new THREE.MeshPhysicalMaterial({ color: 0xc084fc, transparent: true, opacity: 0.62, emissive: 0x000000 })
+    );
+    bridgeMesh.userData.key = 'bridge';
+    pickables.push(bridgeMesh);
+    cellGroup.add(bridgeMesh);
+
+    // Electrons & Ions
+    const electrons = [];
+    for (let i = 0; i < 8; i++) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 12), new THREE.MeshBasicMaterial({ color: 0x67e8f9 }));
+      cellGroup.add(m);
+      electrons.push({ mesh: m, t: i / 8 });
+    }
+
+    const ions = [];
+    for (let i = 0; i < 6; i++) {
+      const isAnion = i % 2 === 0;
+      const m = new THREE.Mesh(
+        new THREE.SphereGeometry(0.11, 10, 10),
+        new THREE.MeshBasicMaterial({ color: isAnion ? 0xf43f5e : 0x4ade80 })
+      );
+      cellGroup.add(m);
+      ions.push({ mesh: m, t: i / 6, isAnion });
+    }
+
+    // 3D Sparkle bursts when placing items in 3D room
+    const bursts3D = [];
+    function spawn3DBurst(pos3D, hexColor = 0x67e8f9) {
+      for (let i = 0; i < 20; i++) {
+        const sp = new THREE.Mesh(
+          new THREE.SphereGeometry(0.08, 8, 8),
+          new THREE.MeshBasicMaterial({ color: hexColor, transparent: true, opacity: 1 })
+        );
+        sp.position.copy(pos3D);
+        const vel = new THREE.Vector3(
+          (Math.random() - 0.5) * 4.5,
+          Math.random() * 3.8 + 0.5,
+          (Math.random() - 0.5) * 4.5
+        );
+        scene.add(sp);
+        bursts3D.push({ mesh: sp, vel, life: 1 });
+      }
+    }
+
+    // =========================================================
+    // STATE & CAMERA CONTROLS
+    // =========================================================
+    const appState = {
+      mode: 'welcome', // 'welcome' | 'intro' | 'glitch' | 'comic' | 'game' | 'finale'
+      followElectron: true,
+      yaw: 0.2,
+      pitch: 0.32,
+      dist: 12.6,
+      draggingCam: false,
+      dragMoved: 0,
+      lastX: 0,
+      lastY: 0,
+      tries: 0,
+      placed: { anode: false, cathode: false, bridge: false, wire: false },
+      solved: false,
+      lightShift: 0
+    };
+
+    const partCaption = document.getElementById('partCaption');
+    const raycaster = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+
+    function highlightCellPart(key) {
+      [znRod, cuRod, wireMesh, bridgeMesh].forEach(m => m.material.emissive.setHex(0x000000));
+      const map = { anode: znRod, cathode: cuRod, wire: wireMesh, bridge: bridgeMesh };
+      if (key && map[key]) {
+        map[key].material.emissive.setHex(0x38bdf8);
+        partCaption.textContent = partInfoMap[key];
+      }
+    }
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      if (appState.mode === 'intro') {
+        appState.draggingCam = true;
+        appState.dragMoved = 0;
+        appState.lastX = e.clientX;
+        appState.lastY = e.clientY;
+        appState.followElectron = false;
+      } else if (appState.mode === 'game') {
+        aimFlashlight(e.clientX, e.clientY);
+      }
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (appState.mode === 'intro' && appState.draggingCam) {
+        const dx = e.clientX - appState.lastX;
+        const dy = e.clientY - appState.lastY;
+        appState.dragMoved += Math.hypot(dx, dy);
+        appState.lastX = e.clientX;
+        appState.lastY = e.clientY;
+        appState.yaw -= dx * 0.008;
+        appState.pitch = Math.max(-0.2, Math.min(1.1, appState.pitch + dy * 0.007));
+      } else if (appState.mode === 'game') {
+        aimFlashlight(e.clientX, e.clientY);
+      }
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (appState.mode === 'intro' && appState.draggingCam) {
+        const isClick = appState.dragMoved < 7;
+        appState.draggingCam = false;
+        if (isClick) {
+          const rect = renderer.domElement.getBoundingClientRect();
+          ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(ndc, camera);
+          const hits = raycaster.intersectObjects(pickables, false);
+          if (hits.length > 0 && hits[0].object.userData.key) {
+            highlightCellPart(hits[0].object.userData.key);
+          } else {
+            highlightCellPart(null);
+            partCaption.textContent = 'انقري على أي جزء في الخلية لتسليط الضوء عليه وقراءة وظيفته.';
+          }
+        }
+      }
+    });
+
+    renderer.domElement.addEventListener('wheel', (e) => {
+      if (appState.mode !== 'intro') return;
+      appState.followElectron = false;
+      appState.dist = Math.max(8, Math.min(19, appState.dist + e.deltaY * 0.01));
+    }, { passive: true });
+
+    function aimFlashlight(clientX, clientY) {
+      const nx = (clientX / window.innerWidth) * 2 - 1;
+      const ny = -(clientY / window.innerHeight) * 2 + 1;
+      flashTarget.position.set(nx * 5.2, 0.8 + ny * 3.6, -0.5);
+    }
+
+    // =========================================================
+    // SCREEN TRANSITIONS: WELCOME -> INTRO -> DO NOT CLICK -> GLITCH -> COMIC -> GAME
+    // =========================================================
+    const welcomeScreen = document.getElementById('welcomeScreen');
+    const introHud = document.getElementById('introHud');
+    const glitchOverlay = document.getElementById('glitchOverlay');
+    const comicOverlay = document.getElementById('comicOverlay');
+    const gameHud = document.getElementById('gameHud');
+    const finaleScreen = document.getElementById('finaleScreen');
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      ensureAudio();
+      welcomeScreen.classList.add('hidden');
+      introHud.classList.remove('hidden');
+      appState.mode = 'intro';
+      appState.followElectron = true;
+    });
+
+    document.getElementById('followBtn').addEventListener('click', () => {
+      appState.followElectron = true;
+      document.getElementById('introStatus').textContent = 'العرض التفاعلي • متابعة الإلكترونات';
+    });
+
+    document.getElementById('freeCamBtn').addEventListener('click', () => {
+      appState.followElectron = false;
+      appState.dist = 14.2;
+      document.getElementById('introStatus').textContent = 'العرض التفاعلي • اسحبي لتدوير الخلية';
+    });
+
+    // "DO NOT CLICK" -> FAKE LOADING -> GLITCH -> COMIC DIALOGUE
+    document.getElementById('doNotClickBtn').addEventListener('click', () => {
+      ensureAudio();
+      appState.mode = 'glitch';
+      introHud.classList.add('hidden');
+      glitchOverlay.classList.remove('hidden');
+
+      const fill = document.getElementById('loaderFill');
+      const pct = document.getElementById('loaderPercent');
+      const title = document.getElementById('loaderTitle');
+      const box = document.getElementById('loaderBox');
+
+      let progress = 0;
+      const timer = setInterval(() => {
+        progress += Math.floor(Math.random() * 14) + 7;
+        if (progress >= 78) {
+          clearInterval(timer);
+          fill.style.width = '83%';
+          pct.textContent = 'ERR_POWER_SURGE // 83%';
+          title.textContent = 'تحذير! انقطاع مفاجئ في الطاقة!';
+          title.style.color = '#f43f5e';
+          box.classList.add('glitching');
+          playGlitchZap();
+
+          setTimeout(() => {
+            box.classList.remove('glitching');
+            glitchOverlay.classList.add('hidden');
+            startComicDialogue();
+          }, 950);
+        } else {
+          fill.style.width = progress + '%';
+          pct.textContent = progress + '%';
+        }
+      }, 140);
+    });
+
+    const comicLines = [
+      'أوه لا...',
+      'لقد انقطعت الكهرباء عن المختبر بالكامل!',
+      'أخبرتكِ ألا تضغطي على ذلك الزر.',
+      'عليكِ إصلاح الدائرة وإعادة الطاقة الآن.',
+      'خذي هذا الكشاف اليدوي...'
+    ];
+    let comicIdx = 0;
+
+    function startComicDialogue() {
+      appState.mode = 'comic';
+      comicIdx = 0;
+      document.getElementById('comicText').textContent = comicLines[0];
+      comicOverlay.classList.remove('hidden');
+    }
+
+    comicOverlay.addEventListener('click', () => {
+      if (appState.mode !== 'comic') return;
+      comicIdx += 1;
+      if (comicIdx < comicLines.length) {
+        document.getElementById('comicText').textContent = comicLines[comicIdx];
+        playChime(420);
+      } else {
+        // Click sound effect -> Flashlight turns on -> Enter 3D Mystery Room!
+        playFlashlightClick();
+        comicOverlay.classList.add('hidden');
+        enterMysteryGame();
+      }
+    });
+
+    // =========================================================
+    // 12-ITEM ICON INVENTORY + RELIABLE DRAG & DROP IN 3D ROOM
+    // =========================================================
+    const toolsData = [
+      { id: 'zn', name: 'لوح الخارصين (Zn)', kind: 'anode', svg: `<svg width="28" height="28" viewBox="0 0 28 28"><rect x="10" y="3" width="8" height="22" rx="2" fill="#e2e8f0"/><text x="14" y="17" font-size="8" font-weight="900" text-anchor="middle" fill="#0f172a">Zn</text></svg>` },
+      { id: 'fe', name: 'مسمار حديد (Fe)', kind: 'decoy', svg: `<svg width="28" height="28" viewBox="0 0 28 28"><rect x="5" y="11" width="18" height="6" rx="2" fill="#64748b"/></svg>` },
+      { id: 'bridge', name: 'قنطرة ملحية', kind: 'bridge', svg: `<svg width="28" height="28" viewBox="0 0 28 28"><path d="M6 23 V10 Q6 4 14 4 Q22 4 22 10 V23" fill="none" stroke="#c084fc" stroke-width="5" stroke-linecap="round"/></svg>` },
+      { id: 'crystal', name: 'بلورة كونية', kind: 'decoy', svg: `<svg width="28" height="28" viewBox="0 0 28 28"><polygon points="14,2 22,11 18,26 10,26 6,11" fill="#8b5cf6"/></svg>` },
+      { id: 'cu', name: 'لوح النحاس (Cu)', kind: 'cathode', svg: `<svg width="28" height="28" viewBox="0 0 28 28"><rect x="10" y="3" width="8" height="22" rx="2" fill="#f59e0b"/><text x="14" y="17" font-size="8" font-weight="900" text-anchor="middle" fill="#fff">Cu</text></svg>` },
+      { id: 'wood', name: 'قطعة خشب', kind: 'decoy', svg: `<svg width="28" height="28" viewBox="0 0 28 28"><rect x="5" y="9" width="18" height="10" rx="3" fill="#92400e"/></svg>` },
+      { id: 'wire', name: 'سلك توصيل معدني', kind: 'wire', svg: `<svg width="28" height="28" viewBox="0 0 28 28"><path d="M5 21 C5 6, 23 6, 23 21" fill="none" stroke="#fbbf24" stroke-width="3.4" stroke-linecap="round"/></svg>` },
+      { id: 'coil', name: 'ملف لولبي', kind: 'decoy', svg: `<svg width="28" height="28" viewBox="0 0 28 28"><ellipse cx="10" cy="14" rx="4" ry="8" fill="none" stroke="#94a3b8" stroke-width="2"/><ellipse cx="16" cy="14" rx="4" ry="8" fill="none" stroke="#cbd5e1" stroke-width="2"/></svg>` },
+      { id: 'al', name: 'رقائق ألمنيوم (Al)', kind: 'decoy', svg: `<svg width="28" height="28" viewBox="0 0 28 28"><polygon points="6,8 22,6 20,22 7,20" fill="#cbd5e1"/></svg>` },
+      { id: 'flask', name: 'قارورة فارغة', kind: 'decoy', svg: `<svg width="28" height="28" viewBox="0 0 28 28"><path d="M11 4 H17 V9 L22 23 H6 L11 9 Z" fill="none" stroke="#7dd3fc" stroke-width="1.8"/></svg>` },
+      { id: 'rubber', name: 'شريط مطاطي', kind: 'decoy', svg: `<svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="8" fill="none" stroke="#f43f5e" stroke-width="3"/></svg>` },
+      { id: 'magnet', name: 'مغناطيس', kind: 'decoy', svg: `<svg width="28" height="28" viewBox="0 0 28 28"><path d="M8 6 V16 A6 6 0 0 0 20 16 V6" fill="none" stroke="#ef4444" stroke-width="4"/></svg>` }
+    ];
+
+    const inventoryGrid = document.getElementById('inventoryGrid');
+    const dragFloat = document.getElementById('dragFloat');
+    const itemNameBanner = document.getElementById('itemNameBanner');
+    let activeDragTool = null;
+
+    function buildInventory() {
+      inventoryGrid.innerHTML = '';
+      toolsData.forEach(tool => {
+        const cell = document.createElement('div');
+        cell.className = 'inv-item';
+        cell.dataset.id = tool.id;
+        cell.innerHTML = tool.svg;
+
+        // Hover or single tap shows ONLY the name
+        cell.addEventListener('pointerenter', () => {
+          itemNameBanner.textContent = tool.name;
+        });
+
+        cell.addEventListener('pointerdown', (e) => {
+          if (appState.mode !== 'game' || cell.classList.contains('used')) return;
+          e.preventDefault();
+          cell.setPointerCapture(e.pointerId);
+
+          document.querySelectorAll('.inv-item').forEach(el => el.classList.remove('active-item'));
+          cell.classList.add('active-item');
+          itemNameBanner.textContent = tool.name;
+
+          activeDragTool = tool;
+          dragFloat.innerHTML = tool.svg;
+          dragFloat.style.left = `${e.clientX}px`;
+          dragFloat.style.top = `${e.clientY}px`;
+          dragFloat.classList.remove('hidden');
+        });
+
+        cell.addEventListener('pointermove', (e) => {
+          if (!activeDragTool || activeDragTool.id !== tool.id) return;
+          dragFloat.style.left = `${e.clientX}px`;
+          dragFloat.style.top = `${e.clientY}px`;
+          aimFlashlight(e.clientX, e.clientY);
+        });
+
+        cell.addEventListener('pointerup', (e) => {
+          if (!activeDragTool || activeDragTool.id !== tool.id) return;
+          if (cell.hasPointerCapture(e.pointerId)) cell.releasePointerCapture(e.pointerId);
+          const droppedTool = activeDragTool;
+          activeDragTool = null;
+          dragFloat.classList.add('hidden');
+          handleDropIn3DRoom(droppedTool, e.clientX, e.clientY);
+        });
+
+        cell.addEventListener('pointercancel', () => {
+          activeDragTool = null;
+          dragFloat.classList.add('hidden');
+        });
+
+        inventoryGrid.appendChild(cell);
+      });
+    }
+
+    // Project 3D target anchor onto 2D screen coordinates for reliable drop detection
+    function getScreenPos(vec3) {
+      const v = vec3.clone().project(camera);
+      return {
+        x: (v.x * 0.5 + 0.5) * window.innerWidth,
+        y: (-v.y * 0.5 + 0.5) * window.innerHeight
+      };
+    }
+
+    function handleDropIn3DRoom(tool, dropX, dropY) {
+      // Ignore if dropped back inside the inventory bar
+      if (dropY > window.innerHeight - 135) return;
+
+      appState.tries += 1;
+      document.getElementById('gameTriesBadge').textContent = `المحاولات: ${appState.tries}`;
+
+      const leftAnchor = getScreenPos(new THREE.Vector3(-2.0, 0.2, 0));
+      const rightAnchor = getScreenPos(new THREE.Vector3(2.0, 0.2, 0));
+      const bridgeAnchor = getScreenPos(new THREE.Vector3(0, 1.0, 0.25));
+      const wireAnchor = getScreenPos(new THREE.Vector3(0, 2.5, 0));
+
+      const distTo = (pt) => Math.hypot(dropX - pt.x, dropY - pt.y);
+
+      if (tool.kind === 'anode' && !appState.placed.anode && distTo(leftAnchor) < 120) {
+        appState.placed.anode = true;
+        znRod.visible = true;
+        markUsed(tool.id);
+        spawn3DBurst(new THREE.Vector3(-2.0, 0.8, 0), 0xe2e8f0);
+        playChime(580);
+      } else if (tool.kind === 'cathode' && !appState.placed.cathode && distTo(rightAnchor) < 120) {
+        appState.placed.cathode = true;
+        cuRod.visible = true;
+        markUsed(tool.id);
+        spawn3DBurst(new THREE.Vector3(2.0, 0.8, 0), 0xfbbf24);
+        playChime(640);
+      } else if (tool.kind === 'bridge' && !appState.placed.bridge && distTo(bridgeAnchor) < 130) {
+        appState.placed.bridge = true;
+        bridgeMesh.visible = true;
+        ions.forEach(n => n.mesh.visible = true);
+        markUsed(tool.id);
+        spawn3DBurst(new THREE.Vector3(0, 1.3, 0.25), 0xc084fc);
+        playChime(700);
+      } else if (tool.kind === 'wire' && !appState.placed.wire && distTo(wireAnchor) < 150) {
+        appState.placed.wire = true;
+        wireMesh.visible = true;
+        electrons.forEach(e => e.mesh.visible = true);
+        markUsed(tool.id);
+        spawn3DBurst(new THREE.Vector3(0, 2.7, 0), 0x67e8f9);
+        playChime(760);
+      } else {
+        // Wrong item or wrong spot: small dull spark
+        spawn3DBurst(new THREE.Vector3(flashTarget.position.x * 0.4, 0.5, 0), 0x64748b);
+      }
+
+      checkAllPlaced();
+    }
+
+    function markUsed(id) {
+      const el = inventoryGrid.querySelector(`.inv-item[data-id="${id}"]`);
+      if (el) el.classList.add('used');
+    }
+
+    function checkAllPlaced() {
+      const { anode, cathode, bridge, wire } = appState.placed;
+      if (anode && cathode && bridge && wire && !appState.solved) {
+        appState.solved = true;
+        bulbMesh.visible = true;
+        bulbPoint.intensity = 3.2;
+        document.getElementById('gameRoomBadge').textContent = 'اكتملت الخلية • عادت الطاقة!';
+        itemNameBanner.textContent = 'تضيء الغرفة وتتحول إلى الإضاءة الكاملة';
+        document.body.classList.add('light-mode');
+        spawn3DBurst(new THREE.Vector3(0, 2.8, 0), 0xfde047);
+        playChime(880);
+
+        setTimeout(() => {
+          appState.mode = 'finale';
+          gameHud.classList.add('hidden');
+          finaleScreen.classList.remove('hidden');
+        }, 2600);
+      }
+    }
+
+    function enterMysteryGame() {
+      appState.mode = 'game';
+      appState.solved = false;
+      appState.lightShift = 0;
+      appState.tries = 0;
+      appState.placed = { anode: false, cathode: false, bridge: false, wire: false };
+
+      document.getElementById('gameTriesBadge').textContent = 'المحاولات: 0';
+      document.getElementById('gameRoomBadge').textContent = 'انقطاع الطاقة • الكشاف يعمل';
+      itemNameBanner.textContent = 'انقري على أي أيقونة لمعرفة اسمها ثم اسحبيها إلى الطاولة';
+      document.body.classList.remove('light-mode');
+
+      // Show 3D Lab Room & empty beakers on the table; hide cell parts until dragged in
+      roomEnv.visible = true;
+      znRod.visible = false;
+      cuRod.visible = false;
+      bridgeMesh.visible = false;
+      wireMesh.visible = false;
+      bulbMesh.visible = false;
+      bulbPoint.intensity = 0;
+      electrons.forEach(e => e.mesh.visible = false);
+      ions.forEach(n => n.mesh.visible = false);
+
+      // Dim room illuminated by flashlight
+      scene.background.setHex(0x03050c);
+      scene.fog.color.setHex(0x03050c);
+      ambientLight.intensity = 0.08;
+      dirLight.intensity = 0.06;
+      purpleRim.intensity = 0.15;
+      flashlight.intensity = 4.6;
+
+      camera.position.set(0, 2.8, 9.6);
+      camera.lookAt(0, 0.6, 0);
+
+      buildInventory();
+      gameHud.classList.remove('hidden');
+    }
+
+    // Finale Navigation
+    document.getElementById('toIntroAgainBtn').addEventListener('click', () => {
+      finaleScreen.classList.add('hidden');
+      restoreIntroWorld();
+      introHud.classList.remove('hidden');
+      appState.mode = 'intro';
+    });
+
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      document.body.classList.remove('light-mode');
+      finaleScreen.classList.add('hidden');
+      restoreIntroWorld();
+      welcomeScreen.classList.remove('hidden');
+      appState.mode = 'welcome';
+    });
+
+    function restoreIntroWorld() {
+      roomEnv.visible = false;
+      znRod.visible = true;
+      cuRod.visible = true;
+      bridgeMesh.visible = true;
+      wireMesh.visible = true;
+      bulbMesh.visible = true;
+      bulbPoint.intensity = 2.0;
+      electrons.forEach(e => e.mesh.visible = true);
+      ions.forEach(n => n.mesh.visible = true);
+
+      scene.background.setHex(0x050714);
+      scene.fog.color.setHex(0x050714);
+      ambientLight.intensity = 1.0;
+      dirLight.intensity = 1.3;
+      purpleRim.intensity = 1.5;
+      flashlight.intensity = 0;
+      highlightCellPart(null);
+    }
+
+    window.addEventListener('resize', () => {
+      initSparkles();
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // =========================================================
+    // MAIN RENDER LOOP
+    // =========================================================
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = clock.getDelta();
+
+      // Particle flow
+      const running = appState.mode === 'intro' || appState.solved;
+      if (running) {
+        electrons.forEach(e => {
+          e.t = (e.t + dt * 0.22) % 1;
+          e.mesh.position.copy(wireCurve.getPointAt(e.t));
+        });
+        ions.forEach(n => {
+          n.t = (n.t + dt * 0.16) % 1;
+          const pt = bridgeCurve.getPointAt(n.isAnion ? 1 - n.t : n.t);
+          n.mesh.position.copy(pt);
+          n.mesh.position.z += n.isAnion ? 0.05 : -0.05;
+        });
+      }
+
+      // 3D Sparkle Bursts
+      for (let i = bursts3D.length - 1; i >= 0; i--) {
+        const b = bursts3D[i];
+        b.mesh.position.addScaledVector(b.vel, dt);
+        b.vel.y -= 6.5 * dt;
+        b.life -= dt * 1.6;
+        b.mesh.material.opacity = Math.max(0, b.life);
+        if (b.life <= 0) {
+          scene.remove(b.mesh);
+          bursts3D.splice(i, 1);
+        }
+      }
+
+      // Camera movement per mode
+      if (appState.mode === 'intro') {
+        if (appState.followElectron) {
+          const lead = wireCurve.getPointAt(electrons[0].t).clone().multiplyScalar(0.8);
+          const tan = wireCurve.getTangentAt(electrons[0].t);
+          const desired = lead.clone().add(new THREE.Vector3(0, 0.85, 3.6));
+          camera.position.lerp(desired, 0.065);
+          camera.lookAt(lead.clone().add(tan.multiplyScalar(0.9)));
+        } else {
+          const cx = appState.dist * Math.sin(appState.yaw) * Math.cos(appState.pitch);
+          const cy = appState.dist * Math.sin(appState.pitch) + 1.0;
+          const cz = appState.dist * Math.cos(appState.yaw) * Math.cos(appState.pitch);
+          camera.position.lerp(new THREE.Vector3(cx, cy, cz), 0.08);
+          camera.lookAt(0, 0.9, 0);
+        }
+      } else if (appState.mode === 'game') {
+        camera.position.lerp(new THREE.Vector3(flashTarget.position.x * 0.08, 2.8, 9.6), 0.06);
+        camera.lookAt(flashTarget.position.x * 0.15, 0.6, 0);
+
+        if (appState.solved && appState.lightShift < 1) {
+          appState.lightShift = Math.min(1, appState.lightShift + dt * 0.45);
+          const p = appState.lightShift;
+          const bgCol = new THREE.Color(0x03050c).lerp(new THREE.Color(0xdbeafe), p);
+          scene.background.copy(bgCol);
+          scene.fog.color.copy(bgCol);
+          ambientLight.intensity = 0.08 + p * 1.25;
+          dirLight.intensity = 0.06 + p * 1.3;
+          flashlight.intensity = Math.max(0, 4.6 * (1 - p));
+          floorMesh.material.color.setHex(0x0f172a).lerp(new THREE.Color(0xcbd5e1), p);
+          backWallMesh.material.color.setHex(0x111633).lerp(new THREE.Color(0xf1f5f9), p);
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
